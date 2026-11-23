@@ -1,0 +1,2 @@
+2026-11-04 23:34:14.163 <string>[4] <module> -> Find Control Timeout(10s): {ClassName: 'Shell_TrayWnd', ControlType: PaneControl}
+2026-11-05 14:16:31.245 test_uia_dom.py[8] <module> -> Find Control Timeout(10s): {SubName: 'Work at a Startup', ControlType: WindowControl}
