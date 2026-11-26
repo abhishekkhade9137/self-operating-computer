@@ -713,6 +713,57 @@ def main():
         select_dropdown_option(args.x, args.y, down_count=args.down, option_text=args.text)
 
 
+def fill_field_below(label_text: str, value: str, x_offset: int = 30, y_offset: int = 30, clear: bool = True) -> bool:
+    """
+    Locates a form label via OCR, clicks the input box below it, and pastes value via clipboard.
+    Avoids pixel-guessing and preserves focus.
+    """
+    import pyperclip
+    matches = find_text_on_screen(label_text)
+    if not matches:
+        print(f"[ERR] Label '{label_text}' not found on screen.")
+        return False
+    cx, cy = matches[0]["center"]
+    click_mouse(cx + x_offset, cy + y_offset, auto_focus=False)
+    time.sleep(0.2)
+    if clear:
+        trigger_hotkey("ctrl", "a")
+        time.sleep(0.1)
+    pyperclip.copy(value)
+    trigger_hotkey("ctrl", "v")
+    time.sleep(0.2)
+    return True
+
+
+def select_searchable_dropdown(dropdown_label: str, option_text: str, filter_text: str = None, x_offset: int = 30, y_offset: int = 30) -> bool:
+    """
+    Atomically opens a dropdown below `dropdown_label`, optionally types `filter_text`,
+    and clicks `option_text` via OCR without re-focusing the window (which would close the menu).
+    Falls back to Down+Enter if OCR doesn't match the option.
+    """
+    matches = find_text_on_screen(dropdown_label)
+    if not matches:
+        print(f"[ERR] Dropdown label '{dropdown_label}' not found on screen.")
+        return False
+    cx, cy = matches[0]["center"]
+    drop_y = cy + y_offset
+    click_mouse(cx + x_offset, drop_y, auto_focus=False)
+    time.sleep(0.4)
+    if filter_text:
+        type_string(filter_text, interval=0.04)
+        time.sleep(0.5)
+    opt_matches = [m for m in find_text_on_screen(option_text) if m["center"][1] > drop_y + 10]
+    if opt_matches:
+        ox, oy = opt_matches[0]["center"]
+        click_mouse(ox, oy, auto_focus=False)
+        time.sleep(0.3)
+        return True
+    press_single_key("down")
+    press_single_key("enter")
+    time.sleep(0.3)
+    return True
+
+
 # Aliases for flexible programmatic usage
 click = click_mouse
 take_screenshot = capture_screenshot
